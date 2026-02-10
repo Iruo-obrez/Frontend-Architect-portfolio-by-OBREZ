@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBREZ | Technical Student Archive</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Inter:wght@200;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --gold: #C5A059; --bg: #050505; }
+        body { background-color: var(--bg); color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+        
+        h1 { font-size: clamp(2.2rem, 8vw, 3.5rem) !important; letter-spacing: 0.1em; }
+        h2 { font-size: clamp(1.6rem, 5vw, 2.2rem) !important; }
+        p { font-size: 0.85rem; line-height: 1.6; opacity: 0.6; }
+
+        .portal-link {
+            position: fixed; top: 20px; left: 20px; z-index: 100;
+            display: flex; align-items: center; gap: 10px;
+            cursor: pointer; mix-blend-difference: exclusion;
+        }
+        .sun-icon {
+            width: 12px; height: 12px; background: white; border-radius: 50%;
+            box-shadow: 0 0 10px white; transition: all 0.4s;
+        }
+
+        /* Interactive Image Container */
+        .img-frame {
+            position: relative; overflow: hidden; border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+        }
+        .project-image { 
+            transform: scale(1.05);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: grayscale(1) brightness(0.6);
+        }
+        .img-frame:hover .project-image { 
+            transform: scale(1.1); 
+            filter: grayscale(0) brightness(1);
+        }
+
+        /* Scanning Overlay */
+        .scan-line {
+            position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+            background: var(--gold); opacity: 0;
+            pointer-events: none; z-index: 2;
+        }
+        .img-frame:hover .scan-line {
+            animation: scan 2s linear infinite;
+            opacity: 0.5;
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .project-section { min-height: 70vh; display: flex; align-items: center; padding: 8vh 8vw; }
+        
+        .huge-number { 
+            font-family: 'Playfair Display', serif; font-size: 8vw; 
+            opacity: 0.03; position: absolute; top: -2vw; left: -1vw; z-index: -1; 
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 768px) {
+            .huge-number { font-size: 25vw; top: -10vw; left: 2vw; }
+            .project-section { padding: 10vh 6vw; }
+            .portal-link { top: 15px; left: 15px; }
+            /* Ensures items have breathing room on small screens */
+            .img-frame { height: 40vh; }
+        }
+
+        .view-btn {
+            margin-top: 1.5rem;
+            padding: 10px 20px;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            font-size: 10px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--gold);
+            display: inline-block;
+            transition: all 0.3s;
+        }
+        .view-btn:hover {
+            background: var(--gold);
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="portal-link group">
+        <div class="sun-icon"></div>
+        <span class="text-[8px] tracking-[0.3em] uppercase opacity-50 group-hover:opacity-100 transition">Exit Module</span>
+    </a>
+
+    <header class="h-[50vh] flex flex-col justify-center items-center text-center px-6">
+        <h1 class="font-serif italic mb-2">Technical Logs</h1>
+        <p class="text-[8px] md:text-[9px] tracking-[0.5em] md:tracking-[0.8em] uppercase opacity-30">Deployment History // 2024-2026</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto">
+        
+        <section class="project-section grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 relative">
+            <div class="huge-number">01</div>
+            <a href="https://eleganceandserenity.vercel.app/#services" target="_blank" class="img-frame">
+                <div class="scan-line"></div>
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=80" 
+                     alt="Elegance and Serenity" class="project-image w-full h-full object-cover">
+            </a>
+            <div class="flex flex-col justify-center">
+                <span class="text-[#C5A059] text-[9px] md:text-[10px] font-bold tracking-[0.4em] uppercase mb-4">// COMMERCIAL INTERFACE</span>
+                <h2 class="font-serif italic mb-4">Elegance & Serenity</h2>
+                <p class="mb-6">
+                    A premium service-oriented platform designed with a focus on minimalist UI and smooth section transitions. Implemented responsive service modules and a clean architectural aesthetic.
+                </p>
+                <div class="flex flex-wrap gap-4 md:gap-6 text-[8px] md:text-[9px] tracking-widest opacity-50 font-bold">
+                    <span>VERCEL</span> <span>UI/UX</span> <span>RESPONSIVE</span>
+                </div>
+                <a href="https://eleganceandserenity.vercel.app/#services" target="_blank" class="view-btn w-fit">Live Deployment</a>
+            </div>
+        </section>
+
+        <section class="project-section grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 relative">
+            <div class="huge-number text-right right-0">02</div>
+            <div class="flex flex-col justify-center order-2 md:order-1 text-left md:text-right items-start md:items-end">
+                <span class="text-[#C5A059] text-[9px] md:text-[10px] font-bold tracking-[0.4em] uppercase mb-4">// CONTENT ARCHIVE</span>
+                <h2 class="font-serif italic mb-4">Story Collection</h2>
+                <p class="mb-6">
+                    A digital repository for narrative-driven content. Developed to handle dynamic collections with a focus on typography and immersive storytelling layouts.
+                </p>
+                <div class="flex flex-wrap gap-4 md:gap-6 text-[8px] md:text-[9px] tracking-widest opacity-50 font-bold">
+                    <span>FRONTEND</span> <span>ARCHITECTURE</span> <span>DEPLOYED</span>
+                </div>
+                <a href="https://story-collection-nu.vercel.app/" target="_blank" class="view-btn w-fit">Live Deployment</a>
+            </div>
+            <a href="https://story-collection-nu.vercel.app/" target="_blank" class="img-frame order-1 md:order-2">
+                <div class="scan-line"></div>
+                <img src="https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1000&q=80" 
+                     alt="Story Collection" class="project-image w-full h-full object-cover">
+            </a>
+        </section>
+
+        <section class="project-section grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-12 relative">
+            <div class="huge-number">03</div>
+            <a href="https://iruo-s-first-portfolio.vercel.app/index.html" target="_blank" class="img-frame">
+                <div class="scan-line"></div>
+                <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=1000&q=80" 
+                     alt="Genesis Portfolio" class="project-image w-full h-full object-cover">
+            </a>
+            <div class="flex flex-col justify-center">
+                <span class="text-[#C5A059] text-[9px] md:text-[10px] font-bold tracking-[0.4em] uppercase mb-4">// GENESIS FOUNDATION</span>
+                <h2 class="font-serif italic mb-4">First Portfolio</h2>
+                <p class="mb-6">
+                    The original architectural blueprint of my digital identity. This project marks the initiation of my frontend journey, focusing on core structural layouts and the fundamental integration of design and code.
+                </p>
+                <div class="flex flex-wrap gap-4 md:gap-6 text-[8px] md:text-[9px] tracking-widest opacity-50 font-bold">
+                    <span>HTML5</span> <span>CSS3</span> <span>LEGACY</span>
+                </div>
+                <a href="https://iruo-s-first-portfolio.vercel.app/index.html" target="_blank" class="view-btn w-fit">Live Deployment</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="py-20 text-center border-t border-white/5 mt-10 px-6">
+        <p class="text-[8px] opacity-20 mb-4 tracking-[0.3em] md:tracking-[0.5em]">INITIALIZING CONTACT PROTOCOL</p>
+        <a href="mailto:iruodanielobregoro@gmail.com" class="text-lg md:text-2xl hover:text-[#C5A059] transition-colors font-serif italic break-all">
+            iruodanielobregoro@gmail.com
+        </a>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Header entrance
+        gsap.from("header h1, header p", {
+            opacity: 0,
+            y: 30,
+            duration: 1.2,
+            stagger: 0.3,
+            ease: "power3.out"
+        });
+
+        // Project image entrance
+        gsap.from(".img-frame", {
+            opacity: 0,
+            y: 50,
+            duration: 1.5,
+            stagger: 0.3,
+            ease: "power4.out"
+        });
+
+        // Content reveal on scroll
+        gsap.utils.toArray('.project-section').forEach(section => {
+            gsap.from(section.querySelectorAll('h2, p, .view-btn, .huge-number'), {
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 85%",
+                },
+                opacity: 0,
+                y: 40,
+                duration: 1,
+                stagger: 0.15,
+                ease: "power2.out"
+            });
+        });
+    </script>
+</body>
+</html>

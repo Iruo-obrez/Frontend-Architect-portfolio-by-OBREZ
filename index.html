@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OBREZ | The Full System</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700&family=Inter:wght@200;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --gold: #C5A059; --bg: #020202; }
+        body, html { margin: 0; padding: 0; background: var(--bg); color: white; overflow: hidden; font-family: 'Inter', sans-serif; }
+        #canvas-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        
+        .hero-text-watermark { 
+            font-family: 'Playfair Display', serif; 
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            letter-spacing: 0.5em; 
+            opacity: 0.3; 
+            pointer-events: none;
+            position: absolute; bottom: 40px; right: 40px; z-index: 100;
+        }
+
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; justify-content: center; items: center;
+            z-index: 10; pointer-events: none; opacity: 0; 
+            transition: opacity 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .overlay.active { opacity: 1; pointer-events: all; }
+
+        .nav-orb { position: absolute; cursor: pointer; text-align: center; z-index: 20; transition: transform 0.4s ease; }
+        .nav-orb:hover { transform: scale(1.1); }
+        .circle-node { 
+            width: 50px; height: 50px; border: 1px solid rgba(197, 160, 89, 0.4); 
+            border-radius: 50%; display: flex; items: center; justify-content: center; 
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(10px);
+            font-size: 11px; font-weight: bold; color: var(--gold);
+        }
+        .orb-label { font-size: 8px; letter-spacing: 0.4em; text-transform: uppercase; margin-top: 10px; opacity: 0.6; }
+
+        .glass-panel {
+            background: rgba(255,255,255,0.01); backdrop-filter: blur(40px);
+            border: 1px solid rgba(255,255,255,0.1); padding: 3rem; border-radius: 40px;
+            max-width: 500px; text-align: center; box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            transform: translateY(20px); transition: transform 1s ease;
+        }
+        .overlay.active .glass-panel { transform: translateY(0); }
+
+        .social-link {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem 1.5rem; border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 15px; margin-bottom: 0.75rem;
+            transition: all 0.3s ease; color: rgba(255,255,255,0.6);
+            text-decoration: none; font-size: 12px; letter-spacing: 0.1em;
+        }
+        .social-link:hover {
+            background: rgba(197, 160, 89, 0.1);
+            border-color: var(--gold);
+            color: white;
+            padding-left: 2rem;
+        }
+
+        .back-btn {
+            position: fixed; top: 40px; right: 40px;
+            z-index: 100; cursor: pointer; display: none;
+            letter-spacing: 0.5em; font-size: 9px; color: var(--gold);
+            border: 1px solid rgba(197, 160, 89, 0.3); padding: 10px 20px; border-radius: 100px;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(5px);
+        }
+        
+        .intro-container { pointer-events: none; z-index: 15; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div class="hero-text-watermark italic uppercase">OBREZ</div>
+
+    <div id="hub-ui" class="overlay active flex-col">
+        <div class="intro-container mb-12">
+            <h2 class="text-[#C5A059] text-[10px] tracking-[0.6em] uppercase mb-3 font-bold">Open for Commissions 2026</h2>
+            <h1 class="text-4xl md:text-6xl font-serif italic mb-4">Frontend Architect</h1>
+            <p class="max-w-md mx-auto text-white/50 text-xs leading-relaxed px-6 tracking-wide">
+                Specializing in high-end 3D interfaces and immersive web experiences.
+            </p>
+        </div>
+
+        <div class="relative w-full h-48 md:h-64 pointer-events-none">
+            <div class="nav-orb pointer-events-auto" style="top: 10%; left: 25%;" onclick="window.location.href='work.html'">
+                <div class="circle-node">W</div>
+                <div class="orb-label">Selected Works</div>
+            </div>
+
+            <div class="nav-orb pointer-events-auto" style="top: 0%; right: 25%;" onclick="enterDimension('values')">
+                <div class="circle-node">V</div>
+                <div class="orb-label">Core Values</div>
+            </div>
+
+            <div class="nav-orb pointer-events-auto" style="bottom: 0%; left: 50%; transform: translateX(-50%);" onclick="enterDimension('contact')">
+                <div class="circle-node">C</div>
+                <div class="orb-label">Contact</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dim-content" class="overlay">
+        <div class="glass-panel">
+            <h2 id="dim-title" class="text-3xl font-serif italic mb-2 tracking-wide text-white">Title</h2>
+            <div id="dim-body" class="text-white/40 leading-relaxed text-sm mb-8"></div>
+            
+            <div id="social-container" class="hidden">
+                <a href="https://www.linkedin.com/in/iruo-oghene-obregoro-070aa0280/" target="_blank" class="social-link">
+                    <span>LINKEDIN</span>
+                    <span class="text-[10px] text-[#C5A059]">↗</span>
+                </a>
+                <a href="https://www.instagram.com/iruo_obrez/" target="_blank" class="social-link">
+                    <span>INSTAGRAM</span>
+                    <span class="text-[10px] text-[#C5A059]">↗</span>
+                </a>
+                <a href="https://wa.me/2347019124681" target="_blank" class="social-link">
+                    <span>WHATSAPP</span>
+                    <span class="text-[10px] text-[#C5A059]">↗</span>
+                </a>
+            </div>
+
+            <div class="h-[1px] w-8 bg-[#C5A059] mx-auto mt-6"></div>
+        </div>
+    </div>
+
+    <div id="back-btn" class="back-btn" onclick="returnToHub()">EXIT SYSTEM</div>
+
+    <script>
+        // --- CELESTIAL ENGINE ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 5000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const sunGeo = new THREE.SphereGeometry(30, 64, 64);
+        const sunMat = new THREE.MeshBasicMaterial({ color: 0xFFF5E1 });
+        const sun = new THREE.Mesh(sunGeo, sunMat);
+        scene.add(sun);
+
+        const glowGeo = new THREE.SphereGeometry(35, 64, 64);
+        const glowMat = new THREE.MeshBasicMaterial({ color: 0xC5A059, transparent: true, opacity: 0.15 });
+        const sunGlow = new THREE.Mesh(glowGeo, glowMat);
+        scene.add(sunGlow);
+
+        const pointLight = new THREE.PointLight(0xFFF5E1, 2.5, 2000);
+        scene.add(pointLight);
+
+        const planets = [];
+        const planetData = [
+            { name: "Mercury", size: 2, dist: 60, speed: 0.015, color: 0x888888 },
+            { name: "Venus", size: 4.5, dist: 90, speed: 0.012, color: 0xE3BB76 },
+            { name: "Earth", size: 5, dist: 130, speed: 0.010, color: 0x2233FF },
+            { name: "Mars", size: 3, dist: 170, speed: 0.008, color: 0xFF4422 },
+            { name: "Jupiter", size: 14, dist: 250, speed: 0.004, color: 0xD39C7E },
+            { name: "Saturn", size: 12, dist: 320, speed: 0.003, color: 0xC5A059, ring: true },
+            { name: "Uranus", size: 8, dist: 400, speed: 0.002, color: 0xB2D4E1 },
+            { name: "Neptune", size: 7.5, dist: 460, speed: 0.0015, color: 0x3366FF }
+        ];
+
+        planetData.forEach(data => {
+            const pivot = new THREE.Object3D();
+            const geo = new THREE.SphereGeometry(data.size, 32, 32);
+            const mat = new THREE.MeshStandardMaterial({ color: data.color, roughness: 0.7, metalness: 0.2 });
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(data.dist, 0, 0);
+            if(data.ring) {
+                const ringGeo = new THREE.TorusGeometry(data.size + 6, 0.2, 2, 100);
+                const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1 });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = Math.PI / 2;
+                mesh.add(ring);
+            }
+            pivot.add(mesh);
+            scene.add(pivot);
+            planets.push({ pivot, mesh, speed: data.speed });
+        });
+
+        const starGeo = new THREE.BufferGeometry();
+        const starCoords = [];
+        for (let i = 0; i < 7000; i++) {
+            starCoords.push(THREE.MathUtils.randFloatSpread(4000), THREE.MathUtils.randFloatSpread(4000), THREE.MathUtils.randFloatSpread(4000));
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starCoords, 3));
+        const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xFFFFFF, size: 0.8, transparent: true, opacity: 0.3 }));
+        scene.add(stars);
+
+        camera.position.set(0, 200, 800);
+        camera.lookAt(0,0,0);
+
+        function animate() {
+            requestAnimationFrame(animate);
+            stars.rotation.y += 0.0001;
+            sun.rotation.y += 0.002;
+            sunGlow.scale.set(1 + Math.sin(Date.now() * 0.002) * 0.05, 1 + Math.sin(Date.now() * 0.002) * 0.05, 1);
+            planets.forEach(p => {
+                p.pivot.rotation.y += p.speed;
+                p.mesh.rotation.y += 0.01;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- NAVIGATION & UPDATED CONTENT ---
+        const contentData = {
+            values: { 
+                title: "Core Values", 
+                body: `
+                    <div class='text-left space-y-4'>
+                        <p><strong class='text-white'>01 Immersive Storytelling:</strong> I don't just build sites; I build digital dimensions. Every scroll is a narrative designed to keep your users engaged.</p>
+                        <p><strong class='text-white'>02 Technical Precision:</strong> Using cutting-edge tools like Three.js and GSAP, I ensure your vision is executed with pixel-perfect accuracy and fluid performance.</p>
+                        <p><strong class='text-white'>03 Future-Proof Design:</strong> My architecture is built for the web of tomorrow—scalable, accessible, and fast enough to outrun the competition.</p>
+                    </div>
+                ` 
+            },
+            contact: { 
+                title: "Establish Link", 
+                body: "Ready to launch your project? Connect via the encrypted channels below." 
+            }
+        };
+
+        function enterDimension(id) {
+            gsap.to(camera.position, { z: 400, y: 100, x: id === 'contact' ? 100 : 0, duration: 2.5, ease: "power4.inOut" });
+            
+            document.getElementById('dim-title').innerText = contentData[id].title;
+            document.getElementById('dim-body').innerHTML = contentData[id].body; // Using innerHTML for formatted values
+            document.getElementById('hub-ui').classList.remove('active');
+            
+            if(id === 'contact') {
+                document.getElementById('social-container').classList.remove('hidden');
+            } else {
+                document.getElementById('social-container').classList.add('hidden');
+            }
+
+            setTimeout(() => {
+                document.getElementById('dim-content').classList.add('active');
+                document.getElementById('back-btn').style.display = 'block';
+            }, 1000);
+        }
+
+        function returnToHub() {
+            gsap.to(camera.position, { z: 800, y: 200, x: 0, duration: 2.5, ease: "power4.inOut" });
+            document.getElementById('dim-content').classList.remove('active');
+            document.getElementById('back-btn').style.display = 'none';
+            setTimeout(() => { document.getElementById('hub-ui').classList.add('active'); }, 1000);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
